@@ -1,10 +1,10 @@
 name = "mizchi/whenwords"
 
-version = "0.1.3"
+version = "0.1.4"
 
 readme = "README.md"
 
-repository = "https://github.com/mizchi/whenword-mbt"
+repository = "https://github.com/mizchi/whenwords-mbt"
 
 license = "MIT"
 
