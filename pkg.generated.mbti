@@ -20,11 +20,10 @@ pub suberror ParseDurationError {
 // Types and methods
 pub(all) struct DurationOptions {
   compact : Bool
-  max_units : Int
+  max_units : Int32
 }
 pub fn DurationOptions::default() -> Self
 
 // Type aliases
 
 // Traits
-

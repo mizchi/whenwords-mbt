@@ -119,12 +119,12 @@ fn pluralize(count : Int64, unit : String) -> String {
 /// Options for duration formatting
 pub(all) struct DurationOptions {
   compact : Bool // Use compact format like "2h 30m"
-  max_units : Int // Maximum number of units to display (default: 2)
+  max_units : Int32 // Maximum number of units to display (default: 2)
 }
 
 ///|
 pub fn DurationOptions::default() -> DurationOptions {
-  { compact: false, max_units: 2 }
+  { compact: false, max_units: 2, }
 }
 
 ///|
@@ -137,7 +137,7 @@ pub fn DurationOptions::default() -> DurationOptions {
 /// Returns: Human-readable duration string
 pub fn duration(
   seconds : Int64,
-  options? : DurationOptions = DurationOptions::default(),
+  options~ : DurationOptions = DurationOptions::default(),
 ) -> String {
   if seconds == 0L {
     return if options.compact { "0s" } else { "0 seconds" }
@@ -224,7 +224,7 @@ pub suberror ParseDurationError {
 ///
 /// Returns: Number of seconds, or error if parsing fails
 pub fn parse_duration(input : String) -> Int64 raise ParseDurationError {
-  let s = input.trim().to_string()
+  let s = input.trim().to_owned()
   if s.is_empty() {
     raise ParseDurationError("Empty input")
   }
@@ -240,7 +240,7 @@ pub fn parse_duration(input : String) -> Int64 raise ParseDurationError {
 fn parse_colon_duration(s : String) -> Int64 raise ParseDurationError {
   let parts : Array[String] = s
     .split(":")
-    .map(fn(sv) { sv.to_string() })
+    .map(fn(sv) { sv.to_owned() })
     .collect()
   match parts.length() {
     2 => {
@@ -261,16 +261,16 @@ fn parse_colon_duration(s : String) -> Int64 raise ParseDurationError {
 ///|
 fn parse_int64_safe(s : String) -> Int64 raise ParseDurationError {
   let trimmed = s.trim()
-  @strconv.parse_int64(trimmed) catch {
-    _ => raise ParseDurationError("Invalid number: " + trimmed.to_string())
+  @string.parse_int64(trimmed) catch {
+    _ => raise ParseDurationError("Invalid number: " + trimmed.to_owned())
   }
 }
 
 ///|
 fn parse_float64_safe(s : String) -> Double raise ParseDurationError {
   let trimmed = s.trim()
-  @strconv.parse_double(trimmed) catch {
-    _ => raise ParseDurationError("Invalid number: " + trimmed.to_string())
+  @string.parse_double(trimmed) catch {
+    _ => raise ParseDurationError("Invalid number: " + trimmed.to_owned())
   }
 }
 
@@ -299,17 +299,17 @@ fn parse_unit_duration(s : String) -> Int64 raise ParseDurationError {
       continue
     }
     // Try to parse a unit
-    if not(current_num.is_empty()) || c != ' ' {
+    if !current_num.is_empty() || c != ' ' {
       // Find the unit
       let unit_start = i
       while i < chars.length() &&
             chars[i] != ' ' &&
-            not(chars[i] >= '0' && chars[i] <= '9') {
+            !(chars[i] >= '0' && chars[i] <= '9') {
         i = i + 1
       }
       if unit_start < i {
         let unit = normalized.unsafe_substring(start=unit_start, end=i)
-        if not(current_num.is_empty()) {
+        if !current_num.is_empty() {
           let num = parse_float64_safe(current_num)
           let multiplier = unit_to_seconds(unit)
           if multiplier == 0L {
@@ -325,7 +325,7 @@ fn parse_unit_duration(s : String) -> Int64 raise ParseDurationError {
     }
   }
   // Handle trailing number without unit (assume seconds)
-  if not(current_num.is_empty()) {
+  if !current_num.is_empty() {
     let num = parse_float64_safe(current_num)
     total_seconds = total_seconds + num
   }
@@ -352,10 +352,10 @@ fn unit_to_seconds(unit : String) -> Int64 {
 ///|
 /// Date information extracted from a Unix timestamp
 priv struct DateInfo {
-  year : Int
-  month : Int // 1-12
-  day : Int // 1-31
-  weekday : Int // 0=Sunday, 1=Monday, ..., 6=Saturday
+  year : Int32
+  month : Int32 // 1-12
+  day : Int32 // 1-31
+  weekday : Int32 // 0=Sunday, 1=Monday, ..., 6=Saturday
 }
 
 ///|
@@ -388,16 +388,16 @@ fn timestamp_to_date(timestamp : Int64) -> DateInfo {
     month = month + 1
   }
   let day = remaining_days + 1
-  { year, month, day, weekday }
+  { year, month, day, weekday, }
 }
 
 ///|
-fn is_leap_year(year : Int) -> Bool {
+fn is_leap_year(year : Int32) -> Bool {
   year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
 ///|
-fn get_days_in_month(year : Int, month : Int) -> Int {
+fn get_days_in_month(year : Int32, month : Int32) -> Int32 {
   match month {
     1 | 3 | 5 | 7 | 8 | 10 | 12 => 31
     4 | 6 | 9 | 11 => 30
@@ -407,7 +407,7 @@ fn get_days_in_month(year : Int, month : Int) -> Int {
 }
 
 ///|
-fn weekday_name(weekday : Int) -> String {
+fn weekday_name(weekday : Int32) -> String {
   match weekday {
     0 => "Sunday"
     1 => "Monday"
@@ -421,7 +421,7 @@ fn weekday_name(weekday : Int) -> String {
 }
 
 ///|
-fn month_name(month : Int) -> String {
+fn month_name(month : Int32) -> String {
   match month {
     1 => "January"
     2 => "February"
